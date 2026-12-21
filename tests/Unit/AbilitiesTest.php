@@ -100,4 +100,63 @@ class AbilitiesTest extends TestCase {
 		$this->assertFalse( $result['is_valid'] );
 		$this->assertSame( 0, $result['block_count'] );
 	}
+
+	public function test_check_permission_allowlists_option_capability_and_rejects_empty_filter(): void {
+		$abilities = new Abilities();
+
+		update_option(
+			'pratiks_block_grammar_editor_settings',
+			array(
+				'required_capability' => 'some_invalid_cap',
+			)
+		);
+
+		Functions\expect( 'apply_filters' )
+			->once()
+			->with( 'pratiks_block_grammar_editor_capability', 'edit_posts' )
+			->andReturn( 'edit_posts' );
+		Functions\expect( 'current_user_can' )
+			->once()
+			->with( 'edit_posts' )
+			->andReturn( true );
+
+		$this->assertTrue( $abilities->check_permission() );
+	}
+
+	public function test_check_permission_returns_false_when_filter_returns_empty_or_non_string(): void {
+		$abilities = new Abilities();
+
+		Functions\expect( 'apply_filters' )
+			->once()
+			->with( 'pratiks_block_grammar_editor_capability', 'edit_posts' )
+			->andReturn( '' );
+		Functions\expect( 'current_user_can' )->never();
+
+		$this->assertFalse( $abilities->check_permission() );
+	}
+
+	public function test_register_abilities_uses_boolean_annotation_map(): void {
+		$abilities  = new Abilities();
+		$registered = array();
+
+		Functions\when( 'wp_register_ability' )->alias(
+			function ( $name, $args ) use ( &$registered ) {
+				$registered[ $name ] = $args;
+			}
+		);
+
+		$abilities->register_abilities();
+
+		$this->assertCount( 2, $registered );
+		foreach ( $registered as $args ) {
+			$this->assertSame(
+				array(
+					'readonly'    => true,
+					'destructive' => false,
+					'idempotent'  => true,
+				),
+				$args['meta']['annotations']
+			);
+		}
+	}
 }

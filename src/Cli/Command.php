@@ -148,7 +148,7 @@ class Command implements Service {
 	public function validate( array $args ): void {
 		$input = $args[0];
 
-		if ( file_exists( $input ) && is_readable( $input ) ) {
+		if ( is_file( $input ) && is_readable( $input ) ) {
 			// phpcs:ignore WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown
 			$content = (string) file_get_contents( $input );
 		} else {
