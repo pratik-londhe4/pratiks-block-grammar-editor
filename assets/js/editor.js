@@ -182,14 +182,15 @@
 		const { block, clientIds, onClose } = props;
 		const { replaceBlocks } = useDispatch( 'core/block-editor' );
 
+		const config = window.pratiksBlockGrammarEditorData || {};
+		const enableCopy = config.enableCopy !== false;
 		const initialGrammar = serialize( block );
-		const [ grammar, setGrammar ] = useState( function () {
-			const config = window.pratiksBlockGrammarEditorData || {};
-			return config.autoFormat ? formatGrammarJson( initialGrammar ) : initialGrammar;
-		} );
+		const initialDisplayGrammar = config.autoFormat ? formatGrammarJson( initialGrammar ) : initialGrammar;
+		const [ grammar, setGrammar ] = useState( initialDisplayGrammar );
 		const [ copied, setCopied ] = useState( false );
+		const [ copyFailed, setCopyFailed ] = useState( false );
 		const [ validation, setValidation ] = useState( function () {
-			return validateGrammar( initialGrammar );
+			return validateGrammar( initialDisplayGrammar );
 		} );
 		const textareaRef = useRef( null );
 
@@ -209,12 +210,21 @@
 		// Handle clipboard copy.
 		const handleCopy = function () {
 			if ( navigator.clipboard && navigator.clipboard.writeText ) {
-				navigator.clipboard.writeText( grammar ).then( function () {
-					setCopied( true );
-					setTimeout( function () {
-						setCopied( false );
-					}, 2000 );
-				} );
+				navigator.clipboard.writeText( grammar ).then(
+					function () {
+						setCopyFailed( false );
+						setCopied( true );
+						setTimeout( function () {
+							setCopied( false );
+						}, 2000 );
+					},
+					function () {
+						setCopyFailed( true );
+						setTimeout( function () {
+							setCopyFailed( false );
+						}, 2000 );
+					}
+				);
 			}
 		};
 
@@ -225,7 +235,7 @@
 
 		// Reset to original.
 		const handleReset = function () {
-			setGrammar( initialGrammar );
+			setGrammar( initialDisplayGrammar );
 		};
 
 		// Apply changes to the editor.
@@ -287,20 +297,20 @@
 						createElement(
 							'span',
 							{ className: 'pbge-chip' },
-							createElement( 'span', { className: 'pbge-chip-label' }, 'block:' ),
+							createElement( 'span', { className: 'pbge-chip-label' }, __( 'block:', 'pratiks-block-grammar-editor' ) ),
 							blockName
 						),
 						shortId &&
 							createElement(
 								'span',
 								{ className: 'pbge-chip' },
-								createElement( 'span', { className: 'pbge-chip-label' }, 'id:' ),
+								createElement( 'span', { className: 'pbge-chip-label' }, __( 'id:', 'pratiks-block-grammar-editor' ) ),
 								shortId
 							),
 						createElement(
 							'span',
 							{ className: 'pbge-chip' },
-							createElement( 'span', { className: 'pbge-chip-label' }, 'inner:' ),
+							createElement( 'span', { className: 'pbge-chip-label' }, __( 'inner:', 'pratiks-block-grammar-editor' ) ),
 							innerCount
 						)
 					),
@@ -347,17 +357,18 @@
 					createElement(
 						'div',
 						{ className: 'pbge-footer-left' },
-						createElement(
-							Button,
-							{
-								variant: 'secondary',
-								onClick: handleCopy,
-								disabled: ! grammar,
-							},
-							copied
-								? __( 'Copied!', 'pratiks-block-grammar-editor' )
-								: __( 'Copy Grammar', 'pratiks-block-grammar-editor' )
-						),
+						enableCopy &&
+							createElement(
+								Button,
+								{
+									variant: 'secondary',
+									onClick: handleCopy,
+									disabled: ! grammar,
+								},
+								copied
+									? __( 'Copied!', 'pratiks-block-grammar-editor' )
+									: ( copyFailed ? __( 'Copy failed', 'pratiks-block-grammar-editor' ) : __( 'Copy Grammar', 'pratiks-block-grammar-editor' ) )
+							),
 						createElement(
 							Button,
 							{
@@ -372,7 +383,7 @@
 							{
 								variant: 'tertiary',
 								onClick: handleReset,
-								disabled: grammar === initialGrammar,
+								disabled: grammar === initialDisplayGrammar,
 							},
 							__( 'Reset', 'pratiks-block-grammar-editor' )
 						)
@@ -398,7 +409,7 @@
 							{
 								variant: 'primary',
 								onClick: handleApply,
-								disabled: ! validation.isValid || grammar === initialGrammar,
+								disabled: ! validation.isValid || grammar === initialDisplayGrammar,
 							},
 							__( 'Apply Changes', 'pratiks-block-grammar-editor' )
 						)

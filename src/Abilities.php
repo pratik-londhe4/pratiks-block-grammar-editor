@@ -82,7 +82,11 @@ class Abilities implements Service {
 				'permission_callback' => array( $this, 'check_permission' ),
 				'execute_callback'    => array( $this, 'execute_parse_grammar' ),
 				'meta'                => array(
-					'annotations'  => array( 'readonly', 'idempotent' ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 					'public'       => true,
 					'mcp'          => array( 'public' => true ),
@@ -119,7 +123,11 @@ class Abilities implements Service {
 				'permission_callback' => array( $this, 'check_permission' ),
 				'execute_callback'    => array( $this, 'execute_validate_grammar' ),
 				'meta'                => array(
-					'annotations'  => array( 'readonly', 'idempotent' ),
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'show_in_rest' => true,
 					'public'       => true,
 					'mcp'          => array( 'public' => true ),
@@ -134,9 +142,12 @@ class Abilities implements Service {
 	 * @return bool True if permitted.
 	 */
 	public function check_permission(): bool {
-		$settings   = (array) get_option( 'pratiks_block_grammar_editor_settings', array() );
-		$cap        = ! empty( $settings['required_capability'] ) ? sanitize_key( $settings['required_capability'] ) : 'edit_posts';
+		$cap        = ( new Editor\Assets() )->get_required_capability();
 		$capability = apply_filters( 'pratiks_block_grammar_editor_capability', $cap );
+
+		if ( ! is_string( $capability ) || '' === $capability ) {
+			return false;
+		}
 
 		return current_user_can( $capability );
 	}
@@ -148,7 +159,7 @@ class Abilities implements Service {
 	 * @return array<string, mixed> Output data.
 	 */
 	public function execute_parse_grammar( array $input ): array {
-		$grammar = (string) ( $input['grammar'] ?? '' );
+		$grammar = is_string( $input['grammar'] ?? null ) ? $input['grammar'] : '';
 		$blocks  = parse_blocks( $grammar );
 
 		$filtered = array();
@@ -171,7 +182,7 @@ class Abilities implements Service {
 	 * @return array<string, mixed> Validation result.
 	 */
 	public function execute_validate_grammar( array $input ): array {
-		$grammar = trim( (string) ( $input['grammar'] ?? '' ) );
+		$grammar = trim( is_string( $input['grammar'] ?? null ) ? $input['grammar'] : '' );
 
 		if ( '' === $grammar ) {
 			return array(
