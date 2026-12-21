@@ -4,7 +4,7 @@ Tags: gutenberg, blocks, block-editor, grammar, code-editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,9 @@ Yes. Navigate to Settings > Block Grammar Editor and set the Minimum Required Ro
 2. Settings page under Settings > Block Grammar Editor.
 
 == Changelog ==
+
+= 0.1.1 =
+* Fix: harden plugin for WordPress.org first-pass review
 
 = 0.1.0 =
 * First release.

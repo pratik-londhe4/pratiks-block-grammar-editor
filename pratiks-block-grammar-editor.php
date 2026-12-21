@@ -3,7 +3,7 @@
  * Plugin Name:       Pratiks Block Grammar Editor
  * Plugin URI:        https://wordpress.org/plugins/pratiks-block-grammar-editor/
  * Description:       Inspect, copy, format, validate, and edit the Gutenberg block grammar of individual blocks directly in the block editor.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Pratik Londhe
@@ -19,7 +19,7 @@ namespace PratikLondhe\PratiksBlockGrammarEditor;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '0.1.0';
+const VERSION     = '0.1.1';
 const PLUGIN_FILE = __FILE__;
 
 // PSR-4: PratikLondhe\PratiksBlockGrammarEditor\Foo\Bar lives in src/Foo/Bar.php.
